@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>?? Student Registration - Online Platform</title>
+
+  <!-- CSS Styling -->
+  <style>
+    body {
+      font-family: 'Arial', sans-serif;
+      background: linear-gradient(to right, #74ebd5, #ACB6E5);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+
+    .container {
+      background-color: #fff;
+      padding: 30px 40px;
+      border-radius: 15px;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.2);
+      width: 400px;
+    }
+
+    h1 {
+      text-align: center;
+      color: #0078d7;
+      margin-bottom: 20px;
+    }
+
+    label {
+      font-weight: bold;
+      display: block;
+      margin-top: 10px;
+    }
+
+    input[type="text"], input[type="email"], input[type="password"], select {
+      width: 100%;
+      padding: 10px;
+      margin-top: 5px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      box-sizing: border-box;
+    }
+
+    .gender {
+      margin-top: 10px;
+    }
+
+    button {
+      width: 100%;
+      padding: 10px;
+      margin-top: 15px;
+      background-color: #0078d7;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 16px;
+      transition: 0.3s;
+    }
+
+    button:hover {
+      background-color: #005ea6;
+    }
+
+    #message {
+      margin-top: 15px;
+      text-align: center;
+      font-weight: bold;
+    }
+
+    #passwordStrength {
+      font-size: 14px;
+      margin-top: 5px;
+    }
+
+    .show-password {
+      margin-top: 5px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <h1>Student Registration</h1>
+    <form id="registrationForm">
+      <label for="name">Full Name</label>
+      <input type="text" id="name" placeholder="Enter your full name">
+
+      <label for="email">Email</label>
+      <input type="email" id="email" placeholder="Enter your email">
+
+      <label for="password">Password</label>
+      <input type="password" id="password" placeholder="Enter a password">
+      <div id="passwordStrength"></div>
+      <div class="show-password">
+        <input type="checkbox" id="showPassword"> Show Password
+      </div>
+
+      <label for="course">Select Course</label>
+      <select id="course">
+        <option value="">--Select--</option>
+        <option value="computer_science">Computer Science</option>
+        <option value="data_science">Data Science</option>
+        <option value="electrical">Electrical Engineering</option>
+        <option value="mechanical">Mechanical Engineering</option>
+      </select>
+
+      <div class="gender">
+        <label>Gender:</label>
+        <input type="radio" name="gender" value="Male"> Male
+        <input type="radio" name="gender" value="Female"> Female
+        <input type="radio" name="gender" value="Other"> Other
+      </div>
+
+      <div>
+        <input type="checkbox" id="terms"> I accept the <a href="#">Terms & Conditions</a>
+      </div>
+
+      <button type="button" onclick="register()">Register</button>
+    </form>
+
+    <p id="message"></p>
+  </div>
+
+  <!-- JavaScript Functionality -->
+  <script>
+    const passwordInput = document.getElementById("password");
+    const passwordStrength = document.getElementById("passwordStrength");
+    const showPassword = document.getElementById("showPassword");
+
+    // Show/hide password
+    showPassword.addEventListener("change", () => {
+      passwordInput.type = showPassword.checked ? "text" : "password";
+    });
+
+    // Password strength indicator
+    passwordInput.addEventListener("input", () => {
+      const val = passwordInput.value;
+      let strength = "Weak";
+      let color = "red";
+
+      if(val.length >= 8 && /[A-Z]/.test(val) && /[0-9]/.test(val) && /[!@#$%^&*]/.test(val)) {
+        strength = "Strong";
+        color = "green";
+      } else if(val.length >= 6) {
+        strength = "Medium";
+        color = "orange";
+      }
+
+      passwordStrength.innerText = `Password Strength: ${strength}`;
+      passwordStrength.style.color = color;
+    });
+
+    function register() {
+      const name = document.getElementById("name").value.trim();
+      const email = document.getElementById("email").value.trim();
+      const password = passwordInput.value.trim();
+      const course = document.getElementById("course").value;
+      const genderElements = document.getElementsByName("gender");
+      const terms = document.getElementById("terms").checked;
+      const message = document.getElementById("message");
+
+      let gender = "";
+      for (let i = 0; i < genderElements.length; i++) {
+        if (genderElements[i].checked) gender = genderElements[i].value;
+      }
+
+      // Validation
+      if(name === "") { showError("Please enter your name"); return; }
+      if(email === "" || !validateEmail(email)) { showError("Enter a valid email"); return; }
+      if(password === "" || password.length < 6) { showError("Password must be at least 6 characters"); return; }
+      if(course === "") { showError("Please select a course"); return; }
+      if(gender === "") { showError("Please select your gender"); return; }
+      if(!terms) { showError("Please accept the Terms & Conditions"); return; }
+
+      // Success
+      message.innerHTML = `? Registration Successful! Redirecting to NPTEL...`;
+      message.style.color = "green";
+
+      // Wait 2 seconds, then redirect to NPTEL registration page
+      setTimeout(() => {
+        window.location.href = "https://onlinecourses.nptel.ac.in/noc23"; // Replace with actual NPTEL registration URL
+      }, 2000);
+
+      document.getElementById("registrationForm").reset();
+      passwordStrength.innerText = "";
+    }
+
+    function showError(msg) {
+      const message = document.getElementById("message");
+      message.innerText = `? ${msg}`;
+      message.style.color = "red";
+    }
+
+    function validateEmail(email) {
+      const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      return re.test(email);
+    }
+  </script>
+
+</body>
+</html>
